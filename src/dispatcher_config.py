@@ -6,7 +6,7 @@ whether it's enabled, which output *domain* it belongs to (which SSM
 kind of id feeds it):
 
 - "conversation": the ids are conversation ids themselves.
-- "survey": the ids are Finished surveyIds read off those same conversations'
+- "survey": the ids are surveyIds (any surveyStatus) read off those same conversations'
   `surveys[]` (surveys) -- Unitary consumes them by surveyId, not by
   conversation.
 - "transcript_session": the ids are (conversationId, communicationId) pairs,

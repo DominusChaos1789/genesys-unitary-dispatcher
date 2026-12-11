@@ -174,7 +174,7 @@ steps 1-2, both S3 edits.
 
 | | |
 |---|---|
-| Ids | Finished surveyIds (`id_kind: "survey"`) -- each conversation's `surveys[]` entries with `surveyStatus == "Finished"`, by `surveyId`; not the conversation itself |
+| Ids | surveyIds (`id_kind: "survey"`) -- every entry of each conversation's `surveys[]` with a `surveyId`, whatever its `surveyStatus`; not the conversation itself |
 | Stages | `request_context`: `GET /api/v2/quality/surveys/{surveyId}` |
 | Saved under | `transacciones/genesys/api` |
 | Next | Download calls the template once per surveyId. No job, no polling. |

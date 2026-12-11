@@ -33,7 +33,7 @@ otherwise the day the run happened.
 | `01-smoke-empty` | surveys with no ids | writes nothing to logs; **no Genesys or SSM calls** | empty list `[]` |
 | `10`–`14` `err-*` | invalid events (see below) | none | the run fails with the error below |
 | `02-surveys-inline` | surveys for one surveyId sent in the event | reads SSM/Secrets, gets org-1's token, writes the payload | list of 1: `org-1`'s file has 1 id |
-| `03-surveys-conv-details` | surveys for every Finished survey downloaded on 2026-08-13 | reads the landing files (never deletes them) | list with one entry per `org_id=` folder with files that day |
+| `03-surveys-conv-details` | surveys for every survey (any status) downloaded on 2026-08-13 | reads the landing files (never deletes them) | list with one entry per `org_id=` folder with files that day |
 | `04-tags-list` | same, with `tags` as a list | same as 03 | same as 03 (still one flow, `surveys`) |
 | `05-tags-all` | every enabled `conversation`/`survey`/`transcript_session` flow (dispatcher.json) for 2026-08-13 | same as 03, one file per (flow, organization); `transcripts` reads `{conversationId, communicationId}` pairs off the same day's files, not surveyIds | list with one entry per flow × organization (today `surveys` and `transcripts`) |
 | `07-adherence-inline` | adherence for one management unit sent in the event | token + payload | list of 1: `stages: ["request_init", "request_status"]` |
@@ -65,7 +65,7 @@ the `Run summary` log line for the per-organization counts.
 ### Before running
 
 - **`02`**: `00000000-0000-4000-8000-000000000001` is a placeholder standing
-  in for a Finished `surveyId`. Replace it with a real one from a landing
+  in for a `surveyId`. Replace it with a real one from a landing
   file if Status/Download will act on the payload.
 - **`03`–`05`**: change `date` to a day that has files under
   `augusta-nexa-dev-landing/transacciones/genesys/api/conversations_details/org_id=<N>/year=/month=/day=/`.

@@ -17,7 +17,7 @@ SAMPLE_IDS = sorted(
     survey["surveyId"]
     for c in load_fixture("conversations_details_sample.json")["endpoint"]
     for survey in c.get("surveys", [])
-    if survey.get("surveyStatus") == "Finished"
+    if survey.get("surveyId")
 )
 
 
@@ -34,7 +34,7 @@ def _put(s3, key: str, body) -> None:
 
 
 def _details(*survey_ids) -> dict:
-    """A conversations_details file with one Finished survey per conversation
+    """A conversations_details file with one survey per conversation
     -- surveys' id_kind is "survey", so what matters here is `surveyId`, not
     the (made-up) conversationId."""
     return {
@@ -116,12 +116,16 @@ def test_unreadable_or_unexpected_files_are_skipped_and_reported(aws):
     assert sorted(result["conversations_details"]["skipped_files"]) == sorted([empty, no_endpoint])
 
 
-def test_only_finished_surveys_with_a_surveyid_are_collected(aws):
+def test_every_survey_with_a_surveyid_is_collected_whatever_its_status(aws):
     body = {
         "endpoint": [
             {"conversationId": "c1", "surveys": [{"surveyId": "a", "surveyStatus": "Finished"}]},
             {"conversationId": "c2", "surveys": [{"surveyId": "b", "surveyStatus": "Expired"}]},
             {"conversationId": "c3", "surveys": [{"surveyStatus": "Finished"}]},
+            {
+                "conversationId": "c6",
+                "surveys": [{"surveyId": "d", "surveyStatus": "Pending"}, {"surveyId": "e"}],
+            },
             {"conversationId": "c4", "surveys": []},
             {"conversationId": "c5"},
             "not-an-object",
@@ -131,7 +135,7 @@ def test_only_finished_surveys_with_a_surveyid_are_collected(aws):
 
     result = run(EVENT, _context())
 
-    assert _by_org(result)["org-2"]["ids"] == ["a"]
+    assert sorted(_by_org(result)["org-2"]["ids"]) == ["a", "b", "d", "e"]
 
 
 def test_transcripts_reads_conversation_session_pairs_off_the_same_records(aws):

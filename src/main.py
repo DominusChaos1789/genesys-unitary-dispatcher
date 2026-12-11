@@ -37,7 +37,7 @@ Ids sources:
   conversation ids grouped by each contract's organization (contracts_process.py).
 - "conversations_details": ids the Genesys conversations download left in the
   landing bucket for the event's `date`, grouped by their org_id= folder --
-  Finished surveyIds, (conversationId, communicationId) session pairs, or the
+  surveyIds, (conversationId, communicationId) session pairs, or the
   conversation ids themselves, depending on the tag's id_kind
   (conversations_details.py). Those files are left untouched.
 - "management_unit_list": ids the Genesys management units download left in
@@ -347,7 +347,7 @@ def _build_organizations(
     its own id_kind -- a "transcript_session" tag like transcripts and a
     "survey" tag like surveys never share an ids list. An organization with a
     token failure is failed for every tag; one with no ids for a given tag's
-    kind (e.g. no finished surveys that day) simply gets no file for that
+    kind (e.g. no surveys that day) simply gets no file for that
     tag, not a failure.
     """
     organizations: dict[str, list[dict]] = {tag: [] for tag in stages_by_tag}

@@ -12,8 +12,8 @@ Each file is {"endpoint": [{"conversationId": ..., "surveys": [...],
 files for every organization and collects ids -- which field depends on the
 tag's id_kind:
 
-- "survey" (surveys): each conversation's `surveys[]` entries with
-  `surveyStatus == "Finished"`, by their `surveyId` -- Unitary consumes
+- "survey" (surveys): every entry of each conversation's `surveys[]` that
+  has a `surveyId`, whatever its `surveyStatus` (Finished, Expired, ...) -- Unitary consumes
   `conversations_surveys_result` (`/api/v2/quality/surveys/{surveyId}`), not
   the conversation itself.
 - "transcript_session" (transcripts): one (conversationId, communicationId)
@@ -83,13 +83,14 @@ def _conversation_ids(document) -> list[str]:
 
 
 def _survey_ids(document) -> list[str]:
-    """Finished surveys' surveyId, off every conversation's `surveys[]`."""
+    """Every survey's surveyId, off every conversation's `surveys[]` -- any
+    surveyStatus, so unfinished surveys are downloaded too."""
     return [
         survey["surveyId"]
         for c in _conversations(document)
         if isinstance(c, dict)
         for survey in (c.get("surveys") or [])
-        if isinstance(survey, dict) and survey.get("surveyStatus") == "Finished" and survey.get("surveyId")
+        if isinstance(survey, dict) and survey.get("surveyId")
     ]
 
 
@@ -163,7 +164,7 @@ def collect_conversation_ids(s3_client, settings: Settings, day: date) -> dict:
 
 
 def collect_survey_ids(s3_client, settings: Settings, day: date) -> dict:
-    """The day's Finished surveyIds grouped by organization -- for "survey"
+    """The day's surveyIds (any status) grouped by organization -- for "survey"
     id_kind flows (surveys)."""
     return collect_ids(
         s3_client,

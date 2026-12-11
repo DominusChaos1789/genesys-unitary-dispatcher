@@ -51,7 +51,7 @@ Current tags:
 
 | tag | stages | endpoints |
 |---|---|---|
-| `surveys` | `request_context` | `conversations_surveys_result` (GET `/quality/surveys/{surveyId}`, one call per Finished surveyId, no polling) |
+| `surveys` | `request_context` | `conversations_surveys_result` (GET `/quality/surveys/{surveyId}`, one call per surveyId, any status, no polling) |
 | `transcripts` | `request_context` → `request_url` | `conversations_participants` (GET `/conversations/{conversationId}`, the conversation itself, sent along with each transcript download), `transcripts_url` (GET `/speechandtextanalytics/conversations/{conversationId}/communications/{communicationId}/transcripturl`, one call per (conversationId, communicationId) pair — see [Payload](#payload)) |
 | `transcript_events` | `request_url` | `transcript_events_url` (the same call as `transcripts_url`; only its ids source differs — real-time events instead of a daily download) |
 | `recordings` | `request_context` → `request_url` | `transacciones_grabaciones` (GET `/conversations/{conversationId}/recordings?formatId=MP3&mediaFormats=MP3&locale=en-US`, lists the conversation's recordings; `result_data: "selfUri"` — the recording id is its last segment, also its `id`), `transacciones_grabaciones_url` (GET `/conversations/{conversationId}/recordings/{recordingId}?formatId=MP3&download=true&locale=en-US&mediaFormats=MP3`, the recording with its MP3 download URL in `mediaUris`; `{recordingId}` is only known once `request_context` responds, so it's left as a placeholder like `{scheduleId}`) |
@@ -109,7 +109,7 @@ deploy:
   ids are resolved once per distinct `id_kind` among the tags run — a
   `"survey"` tag and a `"transcript_session"` tag in the same run never share
   an ids list, even though both come from that day's files. An organization
-  with ids for one kind but none for another (e.g. no Finished surveys that
+  with ids for one kind but none for another (e.g. no surveys that
   day) simply gets no file for that tag — it's not a failure.
 
 This is config, not code: turning a flow on/off, moving it to a different
@@ -188,10 +188,10 @@ depends on the tag's `id_kind`:
 
 - `"conversation"` — the conversation's own `conversationId`.
 - `"survey"` (surveys) — each conversation's `surveys[]` entries with
-  `surveyStatus == "Finished"`, by their `surveyId`. Unitary consumes
+  a `surveyId`, by that `surveyId`, whatever their `surveyStatus`. Unitary consumes
   `conversations_surveys_result` (`/quality/surveys/{surveyId}`), not the
-  conversation itself, so Expired/other-status surveys and conversations with
-  none are skipped.
+  conversation itself, so conversations with no surveys (and survey entries
+  with no `surveyId`) are skipped.
 - `"recording"` (recordings) — the conversation's `conversationId`, only
   for conversations with at least one session whose `recording` is `true`.
   Not part of `"tags": "all"`: every recorded call of a day is a large download.
@@ -277,7 +277,7 @@ unitary process drops a file under
 (or a list of those). Its `ids` are **conversation ids**: the run looks them up
 in that organization's `conversations_details/org_id=<N>/year=/month=/day=/`
 folder for `date` and turns them into whatever the tag's `id_kind` needs —
-Finished surveyIds for `surveys`, `{conversationId, communicationId}` pairs for
+surveyIds (any status) for `surveys`, `{conversationId, communicationId}` pairs for
 `transcripts` — so only those conversations are processed, not the whole day.
 Several entries for one organization are merged. It works for the id_kinds
 conversations_details can feed (`conversation`, `survey`, `transcript_session`);

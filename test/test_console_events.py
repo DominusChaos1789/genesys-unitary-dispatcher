@@ -44,11 +44,11 @@ MANAGEMENT_UNIT_LIST_KEY = (
 SUCCEEDS = {
     "01-smoke-empty.json": {},
     "02-surveys-inline.json": {("surveys", "org-1"): 1},
-    "03-surveys-conv-details.json": {("surveys", "org-1"): 2},
-    "04-tags-list.json": {("surveys", "org-1"): 2},
+    "03-surveys-conv-details.json": {("surveys", "org-1"): 3},
+    "04-tags-list.json": {("surveys", "org-1"): 3},
     # "tags": "all" -- every enabled conversation-id flow in dispatcher.json,
     # today surveys and transcripts (adherence takes management-unit ids).
-    "05-tags-all.json": {("surveys", "org-1"): 2, ("transcripts", "org-1"): 2},
+    "05-tags-all.json": {("surveys", "org-1"): 3, ("transcripts", "org-1"): 2},
     "06-surveys-contracts.json": {("surveys", "org-3"): 2},
     "07-adherence-inline.json": {("funcionarios_adherencia", "org-1"): 1},
     "08-adherence-s3-file.json": {("funcionarios_adherencia", "org-1"): 1},
@@ -58,7 +58,7 @@ SUCCEEDS = {
     "17-adherence-mu-list.json": {("funcionarios_adherencia", "org-1"): 2},
     "18-programaciones-inline.json": {("funcionarios_programaciones", "org-1"): 1},
     "19-programaciones-mu-list.json": {("funcionarios_programaciones", "org-1"): 2},
-    "20-unitary-conversations.json": {("surveys", "org-1"): 1},
+    "20-unitary-conversations.json": {("surveys", "org-1"): 2},
     "21-unitary-csv.json": {("transcripts", "org-1"): 2, ("transcripts", "org-3"): 1},
     "22-transcript-events-fh.json": {("transcript_events", "org-3"): 2, ("transcript_events", "org-1"): 1},
     "23-recordings-csv.json": {("recordings", "org-3"): 2},
